@@ -310,7 +310,11 @@ footer .logo{color:#fff}
     <div class="mono kicker">Early Access</div>
     <h2>Get on the <span class="fug">list</span></h2>
     <p>Be first in line for playtests, dev updates and the first wipe. Pick a side — we'll keep score.</p>
-    <form id="wl">
+    <form id="wl" action="https://formsubmit.co/opplawgame@gmail.com" method="POST">
+      <input type="hidden" name="_subject" value="New OppLaw waitlist sign-up">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="https://opplawgame.github.io/?joined=1#waitlist">
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="email" name="email" placeholder="you@email.com" required aria-label="Email address">
       <select name="side" aria-label="Your side">
@@ -335,17 +339,9 @@ const nav=document.getElementById('nav');
 addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>40),{passive:true});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
-const f=document.getElementById('wl'),btn=f.querySelector('button');
-f.addEventListener('submit',e=>{
-  e.preventDefault();
-  const d=new FormData(f);
-  if(d.get('_honey'))return;
-  btn.disabled=true;btn.textContent='Sending…';
-  fetch('https://formsubmit.co/ajax/opplawgame@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify({email:d.get('email'),side:d.get('side'),_subject:'New OppLaw waitlist sign-up ('+d.get('side')+')',_template:'table',_replyto:d.get('email')})})
-   .then(r=>r.json()).then(j=>{if(String(j.success)!=='true'&&!/activ/i.test(j.message||''))throw 0;f.style.display='none';document.getElementById('thanks').style.display='block'})
-   .catch(()=>{btn.disabled=false;btn.textContent='Try again'});
-});
+const f=document.getElementById('wl');
+if(/[?&]joined=1/.test(location.search)){f.style.display='none';document.getElementById('thanks').style.display='block'}
+f.addEventListener('submit',()=>{const b=f.querySelector('button');b.textContent='Sending…'});
 </script>
 </body>
 </html>
