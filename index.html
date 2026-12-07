@@ -337,6 +337,7 @@ addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>40),{passive:
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
 const f=document.getElementById('wl');
+if(!/netlify/.test(location.hostname)){f.style.display='none';const t=document.getElementById('thanks');t.textContent='Sign-ups open soon — stay tuned';t.style.color='var(--fug)';t.style.display='block'}
 f.addEventListener('submit',e=>{
   e.preventDefault();
   fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()})
