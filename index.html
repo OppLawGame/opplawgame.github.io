@@ -339,9 +339,23 @@ const nav=document.getElementById('nav');
 addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>40),{passive:true});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
-const f=document.getElementById('wl');
-if(/[?&]joined=1/.test(location.search)){f.style.display='none';document.getElementById('thanks').style.display='block'}
-f.addEventListener('submit',()=>{const b=f.querySelector('button');b.textContent='Sending…'});
+const f=document.getElementById('wl'),btn=f.querySelector('button'),th=document.getElementById('thanks');
+function done(msg){f.style.display='none';th.textContent=msg;th.style.display='block'}
+if(/[?&]joined=1/.test(location.search))done("You're on the list ✓");
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const d=new FormData(f);if(d.get('_honey'))return;
+  const email=d.get('email'),side=d.get('side');
+  btn.disabled=true;btn.textContent='Sending…';
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),9000);
+  fetch('https://formsubmit.co/ajax/opplawgame@gmail.com',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify({email,side,_subject:'New OppLaw waitlist sign-up ('+side+')',_template:'table',_replyto:email})})
+  .then(r=>r.ok?r.json():Promise.reject()).then(j=>{clearTimeout(t);if(String(j.success)!=='true'&&!/activ/i.test(j.message||''))throw 0;done("You're on the list ✓")})
+  .catch(()=>{clearTimeout(t);
+    const body='Sign me up for the OppLaw waitlist!\n\nEmail: '+email+'\nSide: '+side;
+    location.href='mailto:opplawgame@gmail.com?subject='+encodeURIComponent('OppLaw waitlist sign-up ('+side+')')+'&body='+encodeURIComponent(body);
+    done('Almost there — hit Send in your email app to lock in your spot ✓');});
+});
 </script>
 </body>
 </html>
